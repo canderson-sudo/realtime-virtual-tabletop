@@ -1,0 +1,32 @@
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+/* Little name tags floating on the map */
+.map-label {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font: 12px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.map-label-ruler {
+  background: #ffd43b;
+  color: #000;
+  font-weight: 700;
+}
+
+/* Toolbars that float on top of the map */
+.map-bar {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none; /* clicks fall through to the map... */
+}
+
+.map-bar > * {
+  pointer-events: auto; /* ...except on the buttons themselves */
+}

@@ -1,0 +1,45 @@
+services:
+  server:
+    build: .
+    image: cheeseboard:latest
+    restart: unless-stopped
+    ports:
+      - "3010:8080"            # VM port 3010 -> container port 8080
+    environment:
+      ALLOWED_ORIGINS: ${PUBLIC_URL}
+      DB_HOST: db              # containers find each other by service name
+      DB_PASSWORD: ${DB_PASSWORD}
+      WORKER_URL: http://worker:8000
+      ASSETS_DIR: /data/assets
+    volumes:
+      - ./data/assets:/data/assets      # uploaded pictures live in ./data on the VM
+    depends_on:
+      db:
+        condition: service_healthy   # wait until the database answers
+      worker:
+        condition: service_started
+    mem_limit: 512m
+
+  worker:
+    build: ./worker
+    image: cheeseboard-worker:latest
+    restart: unless-stopped
+    mem_limit: 512m
+    # no "ports:" either: only the server talks to the worker
+
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cheeseboard
+      POSTGRES_USER: cheeseboard
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./data/pg:/var/lib/postgresql   # the database files live in ./data on the VM
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cheeseboard -d cheeseboard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+    # no "ports:" on purpose: only the server container can reach the database

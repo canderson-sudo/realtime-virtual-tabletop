@@ -1,0 +1,16 @@
+# Development only (your desktop): just the database, on localhost:5432.
+# Start:  docker compose -f compose.dev.yaml up -d
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: cheeseboard
+      POSTGRES_USER: cheeseboard
+      POSTGRES_PASSWORD: cheeseboard-dev
+    ports:
+      - "127.0.0.1:5432:5432"   # 127.0.0.1 = only this computer can connect
+    volumes:
+      - devdb:/var/lib/postgresql
+
+volumes:
+  devdb:
