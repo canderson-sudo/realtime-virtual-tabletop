@@ -1,6 +1,8 @@
 package org.cheeseboard.scene;
 
 import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.cheeseboard.account.CurrentUser;
@@ -26,6 +28,7 @@ public class TokenController {
     public record CreateToken(double x, double y, TokenDetails details) {}
     public record MoveToken(Long tokenId, double x, double y) {}
     public record UpdateToken(Long tokenId, TokenDetails details) {}
+    public record TokenStats(Long tokenId, int hpMax, int hpCurrent, String conditions) {}
     public record DeleteToken(Long tokenId) {}
     public record Ping(double x, double y) {}
 
@@ -84,6 +87,16 @@ public class TokenController {
         broadcaster.tokenChanged(id, token);
     }
 
+    /** Hit points and conditions. Only the GM touches these; everyone sees the result. */
+    @MessageMapping("/campaigns/{id}/tokens/stats")
+    @Transactional
+    public void stats(@DestinationVariable Long id, TokenStats in, Principal principal) {
+        access.requireGm(id, currentUser.of(principal));
+        Token token = tokenIn(scenes.forCampaign(id), in.tokenId());
+        token.setStats(in.hpMax(), in.hpCurrent(), cleanConditions(in.conditions()));
+        broadcaster.tokenChanged(id, token);
+    }
+
     @MessageMapping("/campaigns/{id}/tokens/delete")
     @Transactional
     public void delete(@DestinationVariable Long id, DeleteToken in, Principal principal) {
@@ -122,6 +135,21 @@ public class TokenController {
         }
         Layer layer = d.layer() == null ? Layer.TOKENS : d.layer();
         token.setDetails(name, d.size(), d.color(), d.imageAssetId(), d.ownerUserId(), layer);
+    }
+
+    /** "poisoned, frightened" -> "poisoned,frightened": trimmed, de-duplicated, max 8. */
+    private static String cleanConditions(String raw) {
+        List<String> clean = new ArrayList<>();
+        if (raw != null) {
+            for (String part : raw.split(",")) {
+                String p = part.strip();
+                if (p.isEmpty() || clean.contains(p)) continue;
+                if (p.length() > 24) throw new IllegalArgumentException("conditions must be 24 characters or fewer");
+                clean.add(p);
+                if (clean.size() > 8) throw new IllegalArgumentException("at most 8 conditions");
+            }
+        }
+        return String.join(",", clean);
     }
 
     /** Finds a token, making sure it really is on this campaign's scene. */

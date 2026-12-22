@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+.env
+data/
+.idea/
+server/src/main/resources/static/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/

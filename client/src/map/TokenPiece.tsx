@@ -18,6 +18,17 @@ type Props = {
   onMove: (id: number, x: number, y: number) => void
 }
 
+/** Hit points as a 0-100 percentage; 0 max means "doesn't track HP". */
+function hpPercent(t: TokenView) {
+  return t.hpMax > 0 ? Math.max(0, Math.min(100, Math.round((t.hpCurrent / t.hpMax) * 100))) : 0
+}
+
+/** Green above half, yellow above a quarter, red below that. */
+function hpColor(t: TokenView) {
+  const p = hpPercent(t)
+  return p > 50 ? '#40c057' : p > 25 ? '#ffd43b' : '#e03131'
+}
+
 export function TokenPiece({ token, scene, tool, canMove, selected, onSelect, onMove }: Props) {
   // while dragging: where the token is under your finger (not yet sent to the server)
   const [drag, setDrag] = useState<[number, number] | null>(null)
@@ -79,7 +90,15 @@ export function TokenPiece({ token, scene, tool, canMove, selected, onSelect, on
         <meshBasicMaterial color={selected ? '#ffd43b' : token.color} transparent opacity={hidden ? 0.45 : 1} />
       </mesh>
       <Html center position={[0, 0, radius * 0.9 + 12]} style={{ pointerEvents: 'none' }}>
-        <div className="map-label">{hidden ? `${token.name} (hidden)` : token.name}</div>
+        <div className="map-label">
+          {hidden ? `${token.name} (hidden)` : token.name}
+          {token.hpMax > 0 && (
+            <div className="hp-track">
+              <div className="hp-fill" style={{ width: `${hpPercent(token)}%`, background: hpColor(token) }} />
+            </div>
+          )}
+          {token.conditions && <div className="hp-conditions">{token.conditions}</div>}
+        </div>
       </Html>
     </group>
   )

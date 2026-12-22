@@ -39,10 +39,13 @@ export type TokenView = {
   imageAssetId: string | null
   ownerUserId: number | null
   layer: Layer
+  hpMax: number // 0 means "doesn't track hit points"
+  hpCurrent: number
+  conditions: string // comma-separated, set by the GM
 }
 
-/** What the GM fills in when making or editing a token. */
-export type TokenDetails = Omit<TokenView, 'id' | 'x' | 'y'>
+/** What the GM fills in when making or editing a token. HP lives elsewhere (tokens/stats). */
+export type TokenDetails = Omit<TokenView, 'id' | 'x' | 'y' | 'hpMax' | 'hpCurrent' | 'conditions'>
 
 export type SceneView = {
   id: number

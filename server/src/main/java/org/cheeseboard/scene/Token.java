@@ -29,6 +29,9 @@ public class Token {
     private Long ownerUserId;
     @Enumerated(EnumType.STRING)
     private Layer layer;
+    private int hpMax;
+    private int hpCurrent;
+    private String conditions = "";
     private Instant createdAt;
 
     protected Token() {}
@@ -55,6 +58,13 @@ public class Token {
         this.layer = layer;
     }
 
+    /** Hit points and conditions. Current HP is kept between 0 and max. */
+    public void setStats(int hpMax, int hpCurrent, String conditions) {
+        this.hpMax = Math.max(0, hpMax);
+        this.hpCurrent = Math.max(0, Math.min(this.hpMax, hpCurrent));
+        this.conditions = conditions;
+    }
+
     public Long getId() { return id; }
     public Long getSceneId() { return sceneId; }
     public String getName() { return name; }
@@ -65,4 +75,7 @@ public class Token {
     public UUID getImageAssetId() { return imageAssetId; }
     public Long getOwnerUserId() { return ownerUserId; }
     public Layer getLayer() { return layer; }
+    public int getHpMax() { return hpMax; }
+    public int getHpCurrent() { return hpCurrent; }
+    public String getConditions() { return conditions; }
 }

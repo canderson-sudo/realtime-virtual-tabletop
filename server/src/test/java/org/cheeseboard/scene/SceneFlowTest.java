@@ -20,6 +20,7 @@ import org.cheeseboard.scene.SceneViews.TokenEvent;
 import org.cheeseboard.scene.TokenController.CreateToken;
 import org.cheeseboard.scene.TokenController.MoveToken;
 import org.cheeseboard.scene.TokenController.TokenDetails;
+import org.cheeseboard.scene.TokenController.TokenStats;
 import org.cheeseboard.support.Browser;
 import org.cheeseboard.support.DatabaseTest;
 import org.cheeseboard.support.Live;
@@ -145,5 +146,56 @@ class SceneFlowTest extends DatabaseTest {
         TokenEvent clamped = playerTokens.poll(5, TimeUnit.SECONDS);
         assertEquals(1400, clamped.token().x());
         assertEquals(0, clamped.token().y());
+    }
+
+    @Test
+    void gmSetsHitPointsAndPlayersSeeThem() throws Exception {
+        Live gmLive = connect(gm);
+        BlockingQueue<TokenEvent> gmTokens = gmLive.listen("/topic/campaigns/1/gm-tokens", TokenEvent.class);
+        Live playerLive = connect(player);
+        BlockingQueue<TokenEvent> playerTokens = playerLive.listen("/topic/campaigns/1/tokens", TokenEvent.class);
+
+        gmLive.send("/app/campaigns/1/tokens/create", new CreateToken(100, 100, details("Goblin", null, Layer.TOKENS)));
+        Long goblinId = gmTokens.poll(5, TimeUnit.SECONDS).id();
+        playerTokens.poll(5, TimeUnit.SECONDS); // the create echo, now out of the way
+
+        gmLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, 10, ""));
+        TokenEvent set = playerTokens.poll(5, TimeUnit.SECONDS);
+        assertEquals(10, set.token().hpMax());
+        assertEquals(10, set.token().hpCurrent());
+
+        // current HP is clamped to 0..max
+        gmLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, -5, ""));
+        assertEquals(0, playerTokens.poll(5, TimeUnit.SECONDS).token().hpCurrent());
+        gmLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, 99, ""));
+        assertEquals(10, playerTokens.poll(5, TimeUnit.SECONDS).token().hpCurrent());
+
+        // conditions are trimmed, de-duplicated, and reach players
+        gmLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, 7, " poisoned, poisoned,frightened "));
+        assertEquals("poisoned,frightened", playerTokens.poll(5, TimeUnit.SECONDS).token().conditions());
+    }
+
+    @Test
+    void statsAreGmOnlyAndConditionsAreCapped() throws Exception {
+        Live gmLive = connect(gm);
+        BlockingQueue<TokenEvent> gmTokens = gmLive.listen("/topic/campaigns/1/gm-tokens", TokenEvent.class);
+        BlockingQueue<ChatOut> gmErrors = gmLive.listen("/user/queue/errors", ChatOut.class);
+        Live playerLive = connect(player);
+        BlockingQueue<ChatOut> playerErrors = playerLive.listen("/user/queue/errors", ChatOut.class);
+
+        gmLive.send("/app/campaigns/1/tokens/create", new CreateToken(100, 100, details("Goblin", null, Layer.TOKENS)));
+        Long goblinId = gmTokens.poll(5, TimeUnit.SECONDS).id();
+
+        playerLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, 10, ""));
+        ChatOut denied = playerErrors.poll(5, TimeUnit.SECONDS);
+        assertNotNull(denied);
+        assertTrue(denied.text().contains("only the GM"), denied.text());
+
+        String nine = "a,b,c,d,e,f,g,h,i";
+        gmLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, 10, nine));
+        assertTrue(gmErrors.poll(5, TimeUnit.SECONDS).text().contains("at most 8"));
+
+        gmLive.send("/app/campaigns/1/tokens/stats", new TokenStats(goblinId, 10, 10, "x".repeat(25)));
+        assertTrue(gmErrors.poll(5, TimeUnit.SECONDS).text().contains("24 characters"));
     }
 }

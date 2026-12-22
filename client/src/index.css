@@ -20,6 +20,25 @@ html, body, #root {
   font-weight: 700;
 }
 
+/* Hit points: a thin bar under the token's name tag */
+.hp-track {
+  width: 64px;
+  height: 5px;
+  margin: 3px auto 0;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.hp-fill {
+  height: 100%;
+  border-radius: 3px;
+}
+.hp-conditions {
+  font-size: 10px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
 /* Toolbars that float on top of the map */
 .map-bar {
   position: absolute;

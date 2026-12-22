@@ -18,11 +18,12 @@ public final class SceneViews {
     }
 
     public record TokenView(Long id, String name, double x, double y, int size, String color,
-            UUID imageAssetId, Long ownerUserId, Layer layer) {
+            UUID imageAssetId, Long ownerUserId, Layer layer, int hpMax, int hpCurrent, String conditions) {
 
         static TokenView of(Token t) {
             return new TokenView(t.getId(), t.getName(), t.getX(), t.getY(), t.getSize(), t.getColor(),
-                    t.getImageAssetId(), t.getOwnerUserId(), t.getLayer());
+                    t.getImageAssetId(), t.getOwnerUserId(), t.getLayer(), t.getHpMax(), t.getHpCurrent(),
+                    t.getConditions());
         }
     }
 

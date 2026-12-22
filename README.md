@@ -10,7 +10,7 @@ Existing VTTs are closed-source subscription products. Building one from scratch
 
 Three services, one compose file:
 
-- **server/** — Java 25 / Spring Boot 4 API. Domain packages per bounded context: `account`, `campaign`, `scene`, `table`, `asset`, `dice`. WebSocket (STOMP) broadcasts ordered state to every connected session; server-side validation on every mutation.
+- **server/** — Java 25 / Spring Boot 4 API. Domain packages per bounded context: `account`, `campaign`, `scene`, `table`, `asset`, `dice`. WebSocket (STOMP) broadcasts ordered state to every connected session; server-side validation on every mutation; GM-only endpoints for table-control tooling (token hit points / conditions).
 - **worker/** — Python FastAPI sidecar for image processing (upload normalization, WebP transcoding). Private network only — never exposed to the internet.
 - **client/** — React 19 + TypeScript + three.js (react-three-fiber) for the 3D battle map, Mantine for UI, STOMP client for live updates.
 
@@ -19,7 +19,7 @@ Postgres for persistence; Docker Compose for dev and prod. Live deployment: Prox
 ## Skills demonstrated
 
 - Full-stack ownership: schema design, REST + WebSocket APIs, real-time client rendering
-- Java/Spring: JPA/Hibernate, Spring Security, messaging with STOMP, 20-test suite on embedded Postgres
+- Java/Spring: JPA/Hibernate, Spring Security, messaging with STOMP, 22-test suite on embedded Postgres
 - Python/FastAPI: focused microservice with image pipeline, pytest coverage
 - TypeScript/React: react-three-fiber 3D scene, race-condition-safe state sync
 - DevOps: multi-service Docker Compose deployment behind a reverse proxy

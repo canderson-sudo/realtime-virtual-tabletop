@@ -7,6 +7,7 @@ import { useMediaQuery } from '@mantine/hooks'
 import { api } from './api.ts'
 import { ChatPanel } from './ChatPanel.tsx'
 import { GmTools } from './GmTools.tsx'
+import { HpEditor } from './HpEditor.tsx'
 import { MapView, type Tool } from './map/MapView.tsx'
 import { BLANK_TOKEN, TokenForm } from './TokenForm.tsx'
 import type { CampaignDetail, Me, TokenDetails } from './types.ts'
@@ -113,6 +114,7 @@ function TableScreen({ campaign, me, onCampaignChanged }: TableProps) {
             <Paper p={4} px="xs">
               <Group gap="xs">
                 <Text size="sm" fw={600}>{selected.name}</Text>
+                {isGm && <HpEditor token={selected} onStats={table.setStats} />}
                 {isGm && <Button size="compact-xs" variant="default" onClick={() => openForm(selected.id)}>Edit</Button>}
                 {isGm && (
                   <ActionIcon size="sm" color="red" variant="subtle" aria-label="Delete token"

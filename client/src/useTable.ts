@@ -87,6 +87,8 @@ export function useTable(campaignId: number, isGm: boolean) {
     createToken: (x: number, y: number, details: TokenDetails) => publish('tokens/create', { x, y, details }),
     updateToken: (tokenId: number, details: TokenDetails) => publish('tokens/update', { tokenId, details }),
     deleteToken: (tokenId: number) => publish('tokens/delete', { tokenId }),
+    setStats: (tokenId: number, hpMax: number, hpCurrent: number, conditions: string) =>
+      publish('tokens/stats', { tokenId, hpMax, hpCurrent, conditions }),
     ping: (x: number, y: number) => publish('ping', { x, y }),
   }
 }
